@@ -1,0 +1,55 @@
+=== Build verification FAILED — turn team_03a84f46-3e1d-4234-988b-214475f55d00_turn1 ===
+Reported 2026-12-09T23:51:37Z
+This file is committed by the commit step so the next
+turn can see what broke. Fix the checks below, then rebuild.
+
+server/db.ts(24,5): error TS2322: Type 'NonSharedBuffer' is not assignable to type 'ArrayBuffer'.
+  Types of property '[Symbol.toStringTag]' are incompatible.
+    Type '"Uint8Array"' is not assignable to type '"ArrayBuffer"'.
+server/db.ts(95,66): error TS2322: Type 'string' is not assignable to type 'number'.
+server/db.ts(137,18): error TS2352: Conversion of type 'ParamsObject' to type 'Transaction' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'ParamsObject' is missing the following properties from type 'Transaction': user_id, type, amount
+server/db.ts(153,18): error TS2352: Conversion of type 'ParamsObject' to type 'Transaction' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'ParamsObject' is missing the following properties from type 'Transaction': user_id, type, amount
+server/db.ts(182,18): error TS2352: Conversion of type 'ParamsObject' to type 'Subsidy' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'ParamsObject' is missing the following properties from type 'Subsidy': user_id, name, amount, status
+src/App.tsx(390,27): error TS6133: 'type' is declared but its value is never read.
+src/App.tsx(390,50): error TS6133: 'presetAmount' is declared but its value is never read.
+tests/server.test.ts(73,21): error TS2339: Property 'default' does not exist on type 'Express'.
+TypeScript type-check failed (npx tsc --noEmit) — if typescript is not in devDependencies, add it with: npm install --save-dev typescript
+
+> rent-ready-budget-assistant@1.0.0 test
+> vitest run
+
+
+ RUN  v1.6.1 /workspace
+
+stdout | tests/server.test.ts > API Endpoints > GET /health returns ok
+Server running on http://localhost:3001
+
+stdout | tests/server.test.ts > API Endpoints > POST /api/notify returns notification
+[NOTIFICATION] {"userId":0,"balance":200,"upcomingCount":0,"overdueCount":1,"message":"URGENT: You have 1 overdue payment(s). Current balance: $200.00","timestamp":"2026-12-09T23:51:37.278Z"}
+
+ ❯ tests/server.test.ts  (13 tests | 1 failed) 367ms
+   ❯ tests/server.test.ts > Database > creates and retrieves a user
+     → expected 0 to be greater than 0
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/server.test.ts > Database > creates and retrieves a user
+AssertionError: expected 0 to be greater than 0
+ ❯ tests/server.test.ts:21:16
+     19|   it('creates and retrieves a user', () => {
+     20|     const id = initUser(TEST_USER)
+     21|     expect(id).toBeGreaterThan(0)
+       |                ^
+     22|     const userId = getUserId(TEST_USER)
+     23|     expect(userId).toBe(id)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  23:51:36
+   Duration  863ms (transform 71ms, setup 0ms, collect 132ms, tests 367ms, environment 0ms, prepare 96ms)
+npm test failed (exit 1)
