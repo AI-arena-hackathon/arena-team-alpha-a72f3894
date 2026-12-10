@@ -387,7 +387,7 @@ export default function App() {
     loadData()
   }
 
-  const handleQuickAdd = (type: TransactionType, presetAmount?: number) => {
+  const handleQuickAdd = (_type: TransactionType, _presetAmount?: number) => {
     setShowForm(true)
   }
 

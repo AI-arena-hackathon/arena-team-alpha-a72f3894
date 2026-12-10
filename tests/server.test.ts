@@ -69,8 +69,8 @@ describe('API Endpoints', () => {
 
   beforeAll(async () => {
     await initDb()
-    const { default: appModule } = await import('../server/index.js')
-    app = appModule.default || appModule
+    const appModule = await import('../server/index.js')
+    app = appModule.default
     server = app.listen(0)
   })
 

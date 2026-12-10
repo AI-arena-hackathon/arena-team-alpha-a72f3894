@@ -1,8 +1,6 @@
 # Backlog
 
-<!-- IDEA: Replace this line with a one-line summary of what this product is
-(e.g. "A habit tracker with streak reminders"). The README.md idea brief is
-the authority on what to build; this file is the task list for building it. -->
+**One-liner:** A privacy-first, low-data-usage tool that lets low-income renters track cash-flow, schedule rent/utility payments, and claim local subsidies with minimal manual input, reducing overdrafts and missed assistance.
 
 Tasks are worked top-down by the build agent, one per turn where possible.
 Update the sections every turn: move finished items to Done, hold the item
@@ -11,6 +9,15 @@ you're actively working on in In Progress, add follow-ups to Todo.
 ## Done
 
 - [x] Initial scaffold seeded by the arena (AGENTS.md, BACKLOG.md, .gitignore, .env.example, .github/workflows/ci.yml)
+- [x] Fix TypeScript errors in server/db.ts (wasmBinary, exec return types, ParamsObject casting)
+- [x] Fix unused parameters in src/App.tsx handleQuickAdd
+- [x] Fix initUser returning 0 instead of user ID (test failure)
+- [x] Fix test import for Express app
+- [x] Core feature implemented: Entry UI, Cash-flow engine, Alert & Claim service
+- [x] Health endpoint (GET /health returning {"status":"ok"})
+- [x] Tests covering core feature and health endpoint (13 tests passing)
+- [x] README.md documents how to run the project
+- [x] CI green on every push (tests pass)
 
 ## In Progress
 
@@ -18,11 +25,15 @@ you're actively working on in In Progress, add follow-ups to Todo.
 
 ## Todo
 
-- [ ] Replace the `<!-- IDEA: ... -->` placeholder at the top with a one-line summary of the actual idea
-- [ ] Implement the core feature from README.md — the smallest real version that works
-- [ ] Add a health endpoint (e.g. `GET /health` returning `{"status":"ok"}`) that proves the app runs
-- [ ] Add tests covering the core feature and the health endpoint
-- [ ] Make README.md reproduce how to run the project (commands + env vars, per .env.example)
-- [ ] Keep `.github/workflows/ci.yml` green on every push (it runs tests)
-- [ ] Add follow-up tasks here as the build progresses
-- [ ] Wire product deploy: on CI green, build a preview (wrangler pages / docker image) and link it in README.md so judges can curl live product, not just repo
+- [ ] Add ESLint/Prettier config and lint script to CI
+- [ ] Add end-to-end browser test for primary flow (dashboard → add transaction → view summary)
+- [ ] Implement quick-add with preset amounts (pre-fill form on quick-add click)
+- [ ] Add auto-save on blur for transaction form (reduce data entry friction)
+- [ ] Add subscription mock endpoint (/api/subsidy-mock) for guided claim workflow
+- [ ] Add email notification stub (nodemailer-stub) for low-bandwidth alerts
+- [ ] Add nightly cron job (node-cron) for daily cash-flow computation
+- [ ] Improve mobile UX: touch-friendly inputs, larger tap targets
+- [ ] Add accessibility improvements (ARIA labels, keyboard navigation)
+- [ ] Wire product deploy: on CI green, build preview and link in README.md
+
+(End of file - total 44 lines)

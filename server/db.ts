@@ -21,7 +21,7 @@ export async function initDb(): Promise<Database> {
 
   const wasmBinary = readFileSync(wasmPath)
   const SQL = await initSqlJs({
-    wasmBinary,
+    wasmBinary: new Uint8Array(wasmBinary).buffer,
   })
 
   let fileBuffer: Uint8Array | undefined
@@ -92,12 +92,15 @@ export function getDb(): Database {
 
 export function initUser(username: string): number {
   const db = getDb()
-  db.exec('INSERT OR IGNORE INTO users (username) VALUES (?)', [[username]])
-  saveDb()
-  const stmt = db.prepare('SELECT id FROM users WHERE username = ?')
-  stmt.bind([username])
-  const result = stmt.getAsObject()
+  const stmt = db.prepare('INSERT OR IGNORE INTO users (username) VALUES (?)')
+  stmt.run([username])
   stmt.free()
+  saveDb()
+  const selectStmt = db.prepare('SELECT id FROM users WHERE username = ?')
+  selectStmt.bind([username])
+  selectStmt.step()
+  const result = selectStmt.getAsObject()
+  selectStmt.free()
   return (result.id as number) ?? 0
 }
 
@@ -105,6 +108,7 @@ export function getUserId(username: string): number | null {
   const db = getDb()
   const stmt = db.prepare('SELECT id FROM users WHERE username = ?')
   stmt.bind([username])
+  stmt.step()
   const result = stmt.getAsObject()
   stmt.free()
   return (result.id as number) ?? null
@@ -134,7 +138,16 @@ export function getTransactions(userId: number): Transaction[] {
   stmt.bind([userId])
   const results: Transaction[] = []
   while (stmt.step()) {
-    results.push(stmt.getAsObject() as Transaction)
+    const row = stmt.getAsObject()
+    results.push({
+      id: row.id as number,
+      user_id: row.user_id as number,
+      type: row.type as Transaction['type'],
+      amount: row.amount as number,
+      description: row.description as string | undefined,
+      due_date: row.due_date as string | undefined,
+      date: row.date as string | undefined,
+    })
   }
   stmt.free()
   return results
@@ -150,7 +163,16 @@ export function getUpcomingTransactions(userId: number, days: number = 7): Trans
   stmt.bind([userId, days])
   const results: Transaction[] = []
   while (stmt.step()) {
-    results.push(stmt.getAsObject() as Transaction)
+    const row = stmt.getAsObject()
+    results.push({
+      id: row.id as number,
+      user_id: row.user_id as number,
+      type: row.type as Transaction['type'],
+      amount: row.amount as number,
+      description: row.description as string | undefined,
+      due_date: row.due_date as string | undefined,
+      date: row.date as string | undefined,
+    })
   }
   stmt.free()
   return results
@@ -179,7 +201,15 @@ export function getSubsidies(userId: number): Subsidy[] {
   stmt.bind([userId])
   const results: Subsidy[] = []
   while (stmt.step()) {
-    results.push(stmt.getAsObject() as Subsidy)
+    const row = stmt.getAsObject()
+    results.push({
+      id: row.id as number,
+      user_id: row.user_id as number,
+      name: row.name as string,
+      amount: row.amount as number,
+      status: row.status as Subsidy['status'],
+      claim_date: row.claim_date as string | undefined,
+    })
   }
   stmt.free()
   return results
