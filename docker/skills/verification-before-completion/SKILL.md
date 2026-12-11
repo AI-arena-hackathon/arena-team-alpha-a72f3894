@@ -23,13 +23,13 @@ BEFORE claiming any status:
 
 ## Claim Map for a Build Turn
 
-| Claim | Requires | Not sufficient |
-|---|---|---|
-| Tests pass | Test command output: 0 failures, run after your last edit | An earlier run, "should pass", linter clean |
-| Typecheck clean | `npx tsc --noEmit` exit 0 | Tests passing (different check) |
-| Bug fixed | The original symptom reproduced fixed: failing test now passes | Code changed, looks right |
-| UI works | Playwright snapshot showing the flow exercised + screenshot in `/tmp/playwright-artifacts` | Server started without errors |
-| Turn is complete | `git status`/`git diff` shows the work, `BACKLOG.md` updated | Feeling done |
+| Claim            | Requires                                                                                   | Not sufficient                              |
+| ---------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| Tests pass       | Test command output: 0 failures, run after your last edit                                  | An earlier run, "should pass", linter clean |
+| Typecheck clean  | `npx tsc --noEmit` exit 0                                                                  | Tests passing (different check)             |
+| Bug fixed        | The original symptom reproduced fixed: failing test now passes                             | Code changed, looks right                   |
+| UI works         | Playwright snapshot showing the flow exercised + screenshot in `/tmp/playwright-artifacts` | Server started without errors               |
+| Turn is complete | `git status`/`git diff` shows the work, `BACKLOG.md` updated                               | Feeling done                                |
 
 ## Red Flags — Stop
 

@@ -23,7 +23,7 @@ Write a failing test before writing the code that makes it pass. For bug fixes, 
 
 ## Discover the Stack First
 
-The TDD cycle is universal; the commands are not. Before writing the first test, discover how *this* repository tests, and use its commands for every RED, GREEN, and verification step:
+The TDD cycle is universal; the commands are not. Before writing the first test, discover how _this_ repository tests, and use its commands for every RED, GREEN, and verification step:
 
 - **Language and build system** — `package.json`, `pom.xml`/`build.gradle`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Gemfile`, a `Makefile`
 - **Checked-in wrappers** — prefer `./gradlew`, `./mvnw`, `make test`, or a repo script over globally installed tools
@@ -50,7 +50,8 @@ The examples below use TypeScript for illustration; the workflow is identical in
 
 Write the test first. It must fail. A test that passes immediately proves nothing.
 
-**Verify the failure is real — fail is not error.** A test that *errors* (import crash, typo, missing fixture) proves nothing either; only an *assertion failure on the missing behavior* counts as RED. Before writing implementation code, confirm all three (adapted from obra/superpowers, MIT):
+**Verify the failure is real — fail is not error.** A test that _errors_ (import crash, typo, missing fixture) proves nothing either; only an _assertion failure on the missing behavior_ counts as RED. Before writing implementation code, confirm all three (adapted from obra/superpowers, MIT):
+
 - The test fails, not errors — an error means your test setup is broken, fix that first
 - The failure message is the one you expected (wrong value, not found, not implemented)
 - It fails because the behavior is missing, not because of a typo in the test itself
@@ -134,14 +135,14 @@ it('sets completedAt when task is completed', async () => {
   const completed = await taskService.completeTask(task.id);
 
   expect(completed.status).toBe('completed');
-  expect(completed.completedAt).toBeInstanceOf(Date);  // This fails → bug confirmed
+  expect(completed.completedAt).toBeInstanceOf(Date); // This fails → bug confirmed
 });
 
 // Step 2: Fix the bug
 export async function completeTask(id: string): Promise<Task> {
   return db.tasks.update(id, {
     status: 'completed',
-    completedAt: new Date(),  // This was missing
+    completedAt: new Date(), // This was missing
   });
 }
 
@@ -171,11 +172,11 @@ Invest testing effort according to the pyramid — most tests should be small an
 
 Beyond the pyramid levels, classify tests by what resources they consume:
 
-| Size | Constraints | Speed | Example |
-|------|------------|-------|---------|
-| **Small** | Single process, no I/O, no network, no database | Milliseconds | Pure function tests, data transforms |
-| **Medium** | Multi-process OK, localhost only, no external services | Seconds | API tests with test DB, component tests |
-| **Large** | Multi-machine OK, external services allowed | Minutes | E2E tests, performance benchmarks, staging integration |
+| Size       | Constraints                                            | Speed        | Example                                                |
+| ---------- | ------------------------------------------------------ | ------------ | ------------------------------------------------------ |
+| **Small**  | Single process, no I/O, no network, no database        | Milliseconds | Pure function tests, data transforms                   |
+| **Medium** | Multi-process OK, localhost only, no external services | Seconds      | API tests with test DB, component tests                |
+| **Large**  | Multi-machine OK, external services allowed            | Minutes      | E2E tests, performance benchmarks, staging integration |
 
 Small tests should make up the vast majority of your suite. They're fast, reliable, and easy to debug when they fail.
 
@@ -196,22 +197,19 @@ Is it a critical user flow that must work end-to-end?
 
 ### Test State, Not Interactions
 
-Assert on the *outcome* of an operation, not on which methods were called internally. Tests that verify method call sequences break when you refactor, even if the behavior is unchanged.
+Assert on the _outcome_ of an operation, not on which methods were called internally. Tests that verify method call sequences break when you refactor, even if the behavior is unchanged.
 
 ```typescript
 // Good: Tests what the function does (state-based)
 it('returns tasks sorted by creation date, newest first', async () => {
   const tasks = await listTasks({ sortBy: 'createdAt', sortOrder: 'desc' });
-  expect(tasks[0].createdAt.getTime())
-    .toBeGreaterThan(tasks[1].createdAt.getTime());
+  expect(tasks[0].createdAt.getTime()).toBeGreaterThan(tasks[1].createdAt.getTime());
 });
 
 // Bad: Tests how the function works internally (interaction-based)
 it('calls db.query with ORDER BY created_at DESC', async () => {
   await listTasks({ sortBy: 'createdAt', sortOrder: 'desc' });
-  expect(db.query).toHaveBeenCalledWith(
-    expect.stringContaining('ORDER BY created_at DESC')
-  );
+  expect(db.query).toHaveBeenCalledWith(expect.stringContaining('ORDER BY created_at DESC'));
 });
 ```
 
@@ -307,14 +305,14 @@ describe('TaskService', () => {
 
 ## Test Anti-Patterns to Avoid
 
-| Anti-Pattern | Problem | Fix |
-|---|---|---|
-| Testing implementation details | Tests break when refactoring even if behavior is unchanged | Test inputs and outputs, not internal structure |
-| Flaky tests (timing, order-dependent) | Erode trust in the test suite | Use deterministic assertions, isolate test state |
-| Testing framework code | Wastes time testing third-party behavior | Only test YOUR code |
-| Snapshot abuse | Large snapshots nobody reviews, break on any change | Use snapshots sparingly and review every change |
-| No test isolation | Tests pass individually but fail together | Each test sets up and tears down its own state |
-| Mocking everything | Tests pass but production breaks | Prefer real implementations > fakes > stubs > mocks. Mock only at boundaries where real deps are slow or non-deterministic |
+| Anti-Pattern                          | Problem                                                    | Fix                                                                                                                        |
+| ------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Testing implementation details        | Tests break when refactoring even if behavior is unchanged | Test inputs and outputs, not internal structure                                                                            |
+| Flaky tests (timing, order-dependent) | Erode trust in the test suite                              | Use deterministic assertions, isolate test state                                                                           |
+| Testing framework code                | Wastes time testing third-party behavior                   | Only test YOUR code                                                                                                        |
+| Snapshot abuse                        | Large snapshots nobody reviews, break on any change        | Use snapshots sparingly and review every change                                                                            |
+| No test isolation                     | Tests pass individually but fail together                  | Each test sets up and tears down its own state                                                                             |
+| Mocking everything                    | Tests pass but production breaks                           | Prefer real implementations > fakes > stubs > mocks. Mock only at boundaries where real deps are slow or non-deterministic |
 
 ## Browser Testing with DevTools
 
@@ -332,14 +330,14 @@ For anything that runs in a browser, unit tests alone aren't enough — you need
 
 ### What to Check
 
-| Tool | When | What to Look For |
-|------|------|-----------------|
-| **Console** | Always | Zero errors and warnings in production-quality code |
-| **Network** | API issues | Status codes, payload shape, timing, CORS errors |
-| **DOM** | UI bugs | Element structure, attributes, accessibility tree |
-| **Styles** | Layout issues | Computed styles vs expected, specificity conflicts |
-| **Performance** | Slow pages | LCP, CLS, INP, long tasks (>50ms) |
-| **Screenshots** | Visual changes | Before/after comparison for CSS and layout changes |
+| Tool            | When           | What to Look For                                    |
+| --------------- | -------------- | --------------------------------------------------- |
+| **Console**     | Always         | Zero errors and warnings in production-quality code |
+| **Network**     | API issues     | Status codes, payload shape, timing, CORS errors    |
+| **DOM**         | UI bugs        | Element structure, attributes, accessibility tree   |
+| **Styles**      | Layout issues  | Computed styles vs expected, specificity conflicts  |
+| **Performance** | Slow pages     | LCP, CLS, INP, long tasks (>50ms)                   |
+| **Screenshots** | Visual changes | Before/after comparison for CSS and layout changes  |
 
 ### Security Boundaries
 
@@ -369,14 +367,14 @@ For JavaScript/TypeScript testing patterns illustrating these principles — Jes
 
 ## Common Rationalizations
 
-| Rationalization | Reality |
-|---|---|
-| "I'll write tests after the code works" | You won't. And tests written after the fact test implementation, not behavior. |
-| "This is too simple to test" | Simple code gets complicated. The test documents the expected behavior. |
-| "Tests slow me down" | Tests slow you down now. They speed you up every time you change the code later. |
-| "I tested it manually" | Manual testing doesn't persist. Tomorrow's change might break it with no way to know. |
-| "The code is self-explanatory" | Tests ARE the specification. They document what the code should do, not what it does. |
-| "It's just a prototype" | Prototypes become production code. Tests from day one prevent the "test debt" crisis. |
+| Rationalization                                    | Reality                                                                                                                                                  |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "I'll write tests after the code works"            | You won't. And tests written after the fact test implementation, not behavior.                                                                           |
+| "This is too simple to test"                       | Simple code gets complicated. The test documents the expected behavior.                                                                                  |
+| "Tests slow me down"                               | Tests slow you down now. They speed you up every time you change the code later.                                                                         |
+| "I tested it manually"                             | Manual testing doesn't persist. Tomorrow's change might break it with no way to know.                                                                    |
+| "The code is self-explanatory"                     | Tests ARE the specification. They document what the code should do, not what it does.                                                                    |
+| "It's just a prototype"                            | Prototypes become production code. Tests from day one prevent the "test debt" crisis.                                                                    |
 | "Let me run the tests again just to be extra sure" | After a clean test run, repeating the same command adds nothing unless the code has changed since. Run again after subsequent edits, not as reassurance. |
 
 ## Red Flags

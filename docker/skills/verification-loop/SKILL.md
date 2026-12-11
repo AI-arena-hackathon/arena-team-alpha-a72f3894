@@ -25,14 +25,14 @@ Run each phase that applies to this repo, in order. Discover the real commands
 first (see the stack-discovery section in the `test-driven-development`
 skill) — a Gradle repo has no `npm test`, a pytest repo has no `tsc`.
 
-| # | Phase | Typical command (adapt to the repo) |
-|---|---|---|
-| 1 | **Build** | the build/dev command the README or CI declares |
-| 2 | **Typecheck** | `npx tsc --noEmit`, `mvn -q compile`, `pyright`, `cargo check` |
-| 3 | **Lint / format** | the repo's lint script; run it if one exists |
-| 4 | **Test** | the full suite, not the focused test |
-| 5 | **Security** | dependency audit + secret scan on what you touched |
-| 6 | **Diff** | `git status --porcelain` + `git diff --stat` — what actually changed this turn |
+| #   | Phase             | Typical command (adapt to the repo)                                            |
+| --- | ----------------- | ------------------------------------------------------------------------------ |
+| 1   | **Build**         | the build/dev command the README or CI declares                                |
+| 2   | **Typecheck**     | `npx tsc --noEmit`, `mvn -q compile`, `pyright`, `cargo check`                 |
+| 3   | **Lint / format** | the repo's lint script; run it if one exists                                   |
+| 4   | **Test**          | the full suite, not the focused test                                           |
+| 5   | **Security**      | dependency audit + secret scan on what you touched                             |
+| 6   | **Diff**          | `git status --porcelain` + `git diff --stat` — what actually changed this turn |
 
 Rules that make the loop honest:
 
@@ -56,25 +56,28 @@ and the next turn both read it):
 ```markdown
 # Verification report — turn <turn_id if known, else "manual">
 
-| Phase | Command | Result | Exit |
-|---|---|---|---|
-| Build | <command> | PASS \| FAIL \| SKIPPED (reason) | <code> |
-| Typecheck | <command> | ... | <code> |
-| Lint | <command> | ... | <code> |
-| Test | <command> | ... | <code> |
-| Security | <command> | ... | <code> |
-| Diff | <command> | N files changed | — |
+| Phase     | Command   | Result                           | Exit   |
+| --------- | --------- | -------------------------------- | ------ |
+| Build     | <command> | PASS \| FAIL \| SKIPPED (reason) | <code> |
+| Typecheck | <command> | ...                              | <code> |
+| Lint      | <command> | ...                              | <code> |
+| Test      | <command> | ...                              | <code> |
+| Security  | <command> | ...                              | <code> |
+| Diff      | <command> | N files changed                  | —      |
 
 ## Test evidence
+
 - command: <full test command>
 - result: <N passed, M failed, K skipped>
 - failing test names (if any): <names + one-line reason>
 
 ## Security notes
+
 - dependency audit: <clean | findings + severity>
 - secrets: <none introduced | where checked>
 
 ## Verdict
+
 READY | NOT READY
 <one line: the single most important thing the next turn must know>
 ```

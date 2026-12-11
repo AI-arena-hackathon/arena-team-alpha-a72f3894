@@ -1,0 +1,10 @@
+=== Build verification FAILED — turn team_03a84f46-3e1d-4234-988b-214475f55d00_turn4 ===
+Reported 2026-12-11T00:57:22Z
+This file is committed by the commit step so the next
+turn can see what broke. Fix the checks below, then rebuild.
+
+server/db.ts(82,12): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'BindParams | undefined'.
+  Type 'unknown[]' is not assignable to type 'SqlValue[]'.
+    Type 'unknown' is not assignable to type 'SqlValue'.
+server/index.ts(75,50): error TS2322: Type 'string' is not assignable to type '"rent" | "utility" | "cash_in" | "cash_out"'.
+TypeScript type-check failed (npx tsc --noEmit) — if typescript is not in devDependencies, add it with: npm install --save-dev typescript
