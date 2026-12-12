@@ -1,4 +1,4 @@
-import type { Database } from 'sql.js';
+import type { Database, BindParams } from 'sql.js';
 import initSqlJs from 'sql.js';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -76,7 +76,7 @@ function saveDb(): void {
   writeFileSync(dbPath, Buffer.from(data));
 }
 
-function execAndGetLastId(sql: string, params: unknown[]): number {
+function execAndGetLastId(sql: string, params: BindParams): number {
   const db = getDb();
   const stmt = db.prepare(sql);
   stmt.run(params);

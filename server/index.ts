@@ -41,7 +41,7 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.get('/api/user', async (req, res) => {
+app.get('/api/user', (req, res) => {
   try {
     const username = (req.query.username as string) || DEFAULT_USER;
     const userId = getOrCreateUserId(username);
@@ -51,21 +51,24 @@ app.get('/api/user', async (req, res) => {
   }
 });
 
+type TransactionType = 'rent' | 'utility' | 'cash_in' | 'cash_out';
+
 interface TransactionBody {
-  type: string;
+  type: TransactionType;
   amount: number;
   description?: string;
   due_date?: string;
   date?: string;
 }
 
-app.post('/api/transactions', async (req, res) => {
+app.post('/api/transactions', (req, res) => {
   try {
     const username = (req.query.username as string) || DEFAULT_USER;
     const userId = getOrCreateUserId(username);
     const { type, amount, description, due_date, date } = req.body as TransactionBody;
 
-    if (!type || !['rent', 'utility', 'cash_in', 'cash_out'].includes(type)) {
+    const validTypes: TransactionType[] = ['rent', 'utility', 'cash_in', 'cash_out'];
+    if (!type || !validTypes.includes(type)) {
       return res.status(400).json({ error: 'Invalid transaction type' });
     }
     if (typeof amount !== 'number' || amount <= 0) {
@@ -79,10 +82,10 @@ app.post('/api/transactions', async (req, res) => {
   }
 });
 
-app.get('/api/transactions', async (req, res) => {
+app.get('/api/transactions', (req, res) => {
   try {
     const username = (req.query.username as string) || DEFAULT_USER;
-    const userId = await getOrCreateUserId(username);
+    const userId = getOrCreateUserId(username);
     const transactions = getTransactions(userId);
     res.json(transactions);
   } catch (e) {
@@ -90,10 +93,10 @@ app.get('/api/transactions', async (req, res) => {
   }
 });
 
-app.get('/api/summary', async (req, res) => {
+app.get('/api/summary', (req, res) => {
   try {
     const username = (req.query.username as string) || DEFAULT_USER;
-    const userId = await getOrCreateUserId(username);
+    const userId = getOrCreateUserId(username);
     const summary = getCashFlowSummary(userId);
     res.json(summary);
   } catch (e) {
@@ -106,7 +109,7 @@ interface SubsidyBody {
   amount: number;
 }
 
-app.post('/api/subsidies', async (req, res) => {
+app.post('/api/subsidies', (req, res) => {
   try {
     const username = (req.query.username as string) || DEFAULT_USER;
     const userId = getOrCreateUserId(username);
@@ -123,10 +126,10 @@ app.post('/api/subsidies', async (req, res) => {
   }
 });
 
-app.get('/api/subsidies', async (req, res) => {
+app.get('/api/subsidies', (req, res) => {
   try {
     const username = (req.query.username as string) || DEFAULT_USER;
-    const userId = await getOrCreateUserId(username);
+    const userId = getOrCreateUserId(username);
     const subsidies = getSubsidies(userId);
     res.json(subsidies);
   } catch (e) {
@@ -134,7 +137,7 @@ app.get('/api/subsidies', async (req, res) => {
   }
 });
 
-app.post('/api/subsidies/:id/claim', async (req, res) => {
+app.post('/api/subsidies/:id/claim', (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {
@@ -147,10 +150,10 @@ app.post('/api/subsidies/:id/claim', async (req, res) => {
   }
 });
 
-app.post('/api/notify', async (req, res) => {
+app.post('/api/notify', (req, res) => {
   try {
     const username = (req.query.username as string) || DEFAULT_USER;
-    const userId = await getOrCreateUserId(username);
+    const userId = getOrCreateUserId(username);
     const summary = getCashFlowSummary(userId);
 
     const notification = {

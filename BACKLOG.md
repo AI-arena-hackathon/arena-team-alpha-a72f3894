@@ -18,6 +18,10 @@ you're actively working on in In Progress, add follow-ups to Todo.
 - [x] Tests covering core feature and health endpoint (13 tests passing)
 - [x] README.md documents how to run the project
 - [x] CI green on every push (tests pass)
+- [x] Fix TypeScript error in server/db.ts: BindParams type for execAndGetLastId
+- [x] Fix TypeScript error in server/index.ts: TransactionType union for transaction type
+- [x] Fix ESLint errors in server/index.ts: remove unnecessary async/await from route handlers
+- [x] Fix ESLint warning in src/App.tsx: await loadData() call
 
 ## In Progress
 
