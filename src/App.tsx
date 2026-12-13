@@ -79,15 +79,21 @@ interface TransactionFormData {
   due_date?: string;
 }
 
+interface TransactionFormProps {
+  onSubmit: (data: TransactionFormData) => Promise<void>;
+  onClose: () => void;
+  initialType?: TransactionType;
+  initialAmount?: number;
+}
+
 function TransactionForm({
   onSubmit,
   onClose,
-}: {
-  onSubmit: (data: TransactionFormData) => Promise<void>;
-  onClose: () => void;
-}) {
-  const [type, setType] = useState<TransactionType>('cash_in');
-  const [amount, setAmount] = useState('');
+  initialType = 'cash_in',
+  initialAmount,
+}: TransactionFormProps) {
+  const [type, setType] = useState<TransactionType>(initialType);
+  const [amount, setAmount] = useState(initialAmount !== undefined ? String(initialAmount) : '');
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -442,17 +448,17 @@ function QuickAddButtons({
 }) {
   return (
     <div className="quick-add">
-      <button className="btn btn-primary" onClick={() => void onQuickAdd('cash_in')}>
-        + Income
+      <button className="btn btn-primary" onClick={() => void onQuickAdd('cash_in', 500)}>
+        + Income ($500)
       </button>
-      <button className="btn btn-secondary" onClick={() => void onQuickAdd('cash_out')}>
-        - Expense
+      <button className="btn btn-secondary" onClick={() => void onQuickAdd('cash_out', 50)}>
+        - Expense ($50)
       </button>
-      <button className="btn btn-secondary" onClick={() => void onQuickAdd('rent')}>
-        🏠 Rent
+      <button className="btn btn-secondary" onClick={() => void onQuickAdd('rent', 1200)}>
+        🏠 Rent ($1,200)
       </button>
-      <button className="btn btn-secondary" onClick={() => void onQuickAdd('utility')}>
-        ⚡ Utility
+      <button className="btn btn-secondary" onClick={() => void onQuickAdd('utility', 150)}>
+        ⚡ Utility ($150)
       </button>
     </div>
   );
@@ -463,6 +469,10 @@ export default function App() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [notification, setNotification] = useState<Notification | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [quickAddData, setQuickAddData] = useState<{
+    type: TransactionType;
+    presetAmount?: number;
+  } | null>(null);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'transactions' | 'subsidies'>(
     'dashboard'
   );
@@ -499,8 +509,9 @@ export default function App() {
     await loadData();
   };
 
-  const handleQuickAdd = (_type: TransactionType, _presetAmount?: number) => {
+  const handleQuickAdd = (type: TransactionType, presetAmount?: number) => {
     setShowForm(true);
+    setQuickAddData({ type, presetAmount });
   };
 
   if (loading) {
@@ -555,7 +566,12 @@ export default function App() {
           {showForm && (
             <TransactionForm
               onSubmit={handleAddTransaction}
-              onClose={() => void setShowForm(false)}
+              onClose={() => {
+                setShowForm(false);
+                setQuickAddData(null);
+              }}
+              initialType={quickAddData?.type}
+              initialAmount={quickAddData?.presetAmount}
             />
           )}
           {!showForm && (
