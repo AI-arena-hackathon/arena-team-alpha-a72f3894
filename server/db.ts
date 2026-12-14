@@ -64,6 +64,18 @@ export async function initDb(): Promise<Database> {
 
     CREATE INDEX IF NOT EXISTS idx_transactions_user_date ON transactions(user_id, date);
     CREATE INDEX IF NOT EXISTS idx_transactions_due_date ON transactions(due_date);
+
+    CREATE TABLE IF NOT EXISTS cash_flow_snapshots (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      balance REAL NOT NULL,
+      upcoming_json TEXT NOT NULL,
+      overdue_json TEXT NOT NULL,
+      computed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_cash_flow_snapshots_user_computed ON cash_flow_snapshots(user_id, computed_at DESC);
   `);
 
   saveDb();
@@ -246,4 +258,79 @@ export function getCashFlowSummary(userId: number): {
   );
 
   return { balance, upcoming, overdue };
+}
+
+export interface CashFlowSnapshot {
+  id?: number;
+  user_id: number;
+  balance: number;
+  upcoming: Transaction[];
+  overdue: Transaction[];
+  computed_at?: string;
+}
+
+export function saveCashFlowSnapshot(snapshot: CashFlowSnapshot): number {
+  return execAndGetLastId(
+    `INSERT INTO cash_flow_snapshots (user_id, balance, upcoming_json, overdue_json)
+     VALUES (?, ?, ?, ?)`,
+    [
+      snapshot.user_id,
+      snapshot.balance,
+      JSON.stringify(snapshot.upcoming),
+      JSON.stringify(snapshot.overdue),
+    ]
+  );
+}
+
+export function getLatestCashFlowSnapshot(userId: number): CashFlowSnapshot | null {
+  const db = getDb();
+  const stmt = db.prepare(
+    'SELECT * FROM cash_flow_snapshots WHERE user_id = ? ORDER BY computed_at DESC LIMIT 1'
+  );
+  stmt.bind([userId]);
+  let result: CashFlowSnapshot | null = null;
+  if (stmt.step()) {
+    const row = stmt.getAsObject();
+    const upcomingJson = row.upcoming_json as string;
+    const overdueJson = row.overdue_json as string;
+    result = {
+      id: row.id as number,
+      user_id: row.user_id as number,
+      balance: row.balance as number,
+      upcoming: JSON.parse(upcomingJson) as Transaction[],
+      overdue: JSON.parse(overdueJson) as Transaction[],
+      computed_at: row.computed_at as string | undefined,
+    };
+  }
+  stmt.free();
+  return result;
+}
+
+export function computeAndSaveCashFlowSnapshot(userId: number): CashFlowSnapshot {
+  const summary = getCashFlowSummary(userId);
+  const snapshot: CashFlowSnapshot = {
+    user_id: userId,
+    balance: summary.balance,
+    upcoming: summary.upcoming,
+    overdue: summary.overdue,
+  };
+  saveCashFlowSnapshot(snapshot);
+  return snapshot;
+}
+
+export function computeAndSaveAllUserSnapshots(): number {
+  const db = getDb();
+  const stmt = db.prepare('SELECT id FROM users');
+  const userIds: number[] = [];
+  while (stmt.step()) {
+    userIds.push(stmt.getAsObject().id as number);
+  }
+  stmt.free();
+
+  let count = 0;
+  for (const userId of userIds) {
+    computeAndSaveCashFlowSnapshot(userId);
+    count++;
+  }
+  return count;
 }

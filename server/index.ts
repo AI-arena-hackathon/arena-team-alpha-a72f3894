@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import cron from 'node-cron';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import {
@@ -12,6 +13,8 @@ import {
   addSubsidy,
   getSubsidies,
   updateSubsidyStatus,
+  getLatestCashFlowSnapshot,
+  computeAndSaveAllUserSnapshots,
 } from './db.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -97,8 +100,19 @@ app.get('/api/summary', (req, res) => {
   try {
     const username = (req.query.username as string) || DEFAULT_USER;
     const userId = getOrCreateUserId(username);
-    const summary = getCashFlowSummary(userId);
-    res.json(summary);
+    const snapshot = getLatestCashFlowSnapshot(userId);
+    if (snapshot) {
+      res.json({
+        balance: snapshot.balance,
+        upcoming: snapshot.upcoming,
+        overdue: snapshot.overdue,
+        cached: true,
+        computed_at: snapshot.computed_at,
+      });
+    } else {
+      const summary = getCashFlowSummary(userId);
+      res.json({ ...summary, cached: false });
+    }
   } catch (e) {
     res.status(500).json({ error: 'Failed to get summary' });
   }
@@ -148,6 +162,43 @@ app.post('/api/subsidies/:id/claim', (req, res) => {
   } catch (e) {
     res.status(500).json({ error: 'Failed to claim subsidy' });
   }
+});
+
+app.get('/api/subsidy-mock', (_req, res) => {
+  const mockSubsidies = [
+    {
+      id: 'liheap',
+      name: 'LIHEAP',
+      description: 'Low Income Home Energy Assistance Program',
+      maxAmount: 500,
+      eligibility: 'Income ≤ 150% FPL',
+    },
+    {
+      id: 'section8',
+      name: 'Section 8',
+      description: 'Housing Choice Voucher Program',
+      maxAmount: 1200,
+      eligibility: 'Income ≤ 50% AMI',
+    },
+    {
+      id: 'era',
+      name: 'Emergency Rental Assistance',
+      description: 'COVID-19 rental relief',
+      maxAmount: 3000,
+      eligibility: 'Pandemic-impacted, income ≤ 80% AMI',
+    },
+    {
+      id: 'local',
+      name: 'Local Rent Relief',
+      description: 'City/county emergency rental aid',
+      maxAmount: 1000,
+      eligibility: 'Varies by jurisdiction',
+    },
+  ];
+  res.json({
+    subsidies: mockSubsidies,
+    disclaimer: 'Mock data — replace with real API integration',
+  });
 });
 
 app.post('/api/notify', (req, res) => {
@@ -200,6 +251,20 @@ await initDb();
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
+  startCronJobs();
 });
+
+function startCronJobs(): void {
+  cron.schedule('0 2 * * *', () => {
+    console.log('[CRON] Running nightly cash-flow computation...');
+    try {
+      const count = computeAndSaveAllUserSnapshots();
+      console.log(`[CRON] Computed cash-flow snapshots for ${count} user(s)`);
+    } catch (err) {
+      console.error('[CRON] Failed to compute cash-flow snapshots:', err);
+    }
+  });
+  console.log('[CRON] Nightly cash-flow job scheduled (0 2 * * *)');
+}
 
 export default app;

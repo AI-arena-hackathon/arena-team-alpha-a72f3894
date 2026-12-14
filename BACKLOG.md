@@ -22,6 +22,9 @@ you're actively working on in In Progress, add follow-ups to Todo.
 - [x] Fix TypeScript error in server/index.ts: TransactionType union for transaction type
 - [x] Fix ESLint errors in server/index.ts: remove unnecessary async/await from route handlers
 - [x] Fix ESLint warning in src/App.tsx: await loadData() call
+- [x] Add nightly cron job (node-cron) for daily cash-flow computation with snapshot caching
+- [x] Add subscription mock endpoint (/api/subsidy-mock) for guided claim workflow
+- [x] Tests for cash flow snapshots and subsidy mock endpoint (17 tests passing)
 
 ## In Progress
 
@@ -29,13 +32,11 @@ you're actively working on in In Progress, add follow-ups to Todo.
 
 ## Todo
 
-- [ ] Add ESLint/Prettier config and lint script to CI
+- [ ] Add ESLint/Prettier config and lint script to CI (arena-managed CI; lint script exists in package.json)
 - [ ] Add end-to-end browser test for primary flow (dashboard → add transaction → view summary)
 - [ ] Implement quick-add with preset amounts (pre-fill form on quick-add click)
 - [ ] Add auto-save on blur for transaction form (reduce data entry friction)
-- [ ] Add subscription mock endpoint (/api/subsidy-mock) for guided claim workflow
 - [ ] Add email notification stub (nodemailer-stub) for low-bandwidth alerts
-- [ ] Add nightly cron job (node-cron) for daily cash-flow computation
 - [ ] Improve mobile UX: touch-friendly inputs, larger tap targets
 - [ ] Add accessibility improvements (ARIA labels, keyboard navigation)
 - [ ] Wire product deploy: on CI green, build preview and link in README.md

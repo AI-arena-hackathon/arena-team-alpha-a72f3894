@@ -11,6 +11,9 @@ import {
   getSubsidies,
   updateSubsidyStatus,
   getDb,
+  getLatestCashFlowSnapshot,
+  computeAndSaveCashFlowSnapshot,
+  computeAndSaveAllUserSnapshots,
 } from '../server/db.js';
 
 const TEST_USER = 'testuser';
@@ -204,5 +207,89 @@ describe('API Endpoints', () => {
     expect(res.body.success).toBe(true);
     expect(res.body.notification).toBeDefined();
     expect(res.body.notification.message).toBeDefined();
+  });
+});
+
+describe('Cash Flow Snapshots', () => {
+  beforeAll(async () => {
+    await initDb();
+  });
+
+  beforeEach(() => {
+    const db = getDb();
+    db.exec('DELETE FROM transactions');
+    db.exec('DELETE FROM subsidies');
+    db.exec('DELETE FROM cash_flow_snapshots');
+    db.exec('DELETE FROM users');
+  });
+
+  it('saves and retrieves a cash flow snapshot', () => {
+    const userId = initUser(TEST_USER);
+    addTransaction({ user_id: userId, type: 'cash_in', amount: 2000 });
+    addTransaction({ user_id: userId, type: 'rent', amount: 1200, due_date: '2025-01-01' });
+
+    const snapshot = computeAndSaveCashFlowSnapshot(userId);
+    expect(snapshot.user_id).toBe(userId);
+    expect(snapshot.balance).toBe(800);
+    expect(snapshot.upcoming.length).toBeGreaterThanOrEqual(0);
+
+    const retrieved = getLatestCashFlowSnapshot(userId);
+    expect(retrieved).not.toBeNull();
+    expect(retrieved!.user_id).toBe(userId);
+    expect(retrieved!.balance).toBe(800);
+    expect(retrieved!.computed_at).toBeDefined();
+  });
+
+  it('returns null for user with no snapshots', () => {
+    const userId = initUser(TEST_USER);
+    const retrieved = getLatestCashFlowSnapshot(userId);
+    expect(retrieved).toBeNull();
+  });
+
+  it('computeAndSaveAllUserSnapshots computes for all users', () => {
+    const userId1 = initUser('user1');
+    const userId2 = initUser('user2');
+    addTransaction({ user_id: userId1, type: 'cash_in', amount: 1000 });
+    addTransaction({ user_id: userId2, type: 'cash_in', amount: 2000 });
+
+    const count = computeAndSaveAllUserSnapshots();
+    expect(count).toBe(2);
+
+    const snap1 = getLatestCashFlowSnapshot(userId1);
+    const snap2 = getLatestCashFlowSnapshot(userId2);
+    expect(snap1).not.toBeNull();
+    expect(snap2).not.toBeNull();
+    expect(snap1!.balance).toBe(1000);
+    expect(snap2!.balance).toBe(2000);
+  });
+});
+
+describe('Subsidy Mock Endpoint', () => {
+  let app: any;
+  let server: any;
+
+  beforeAll(async () => {
+    await initDb();
+    const appModule = await import('../server/index.js');
+    app = appModule.default;
+    server = app.listen(0);
+  });
+
+  afterAll(() => {
+    server.close();
+  });
+
+  it('GET /api/subsidy-mock returns mock subsidies', async () => {
+    const res = await request(server).get('/api/subsidy-mock');
+    expect(res.status).toBe(200);
+    expect(res.body.subsidies).toBeDefined();
+    expect(Array.isArray(res.body.subsidies)).toBe(true);
+    expect(res.body.subsidies.length).toBeGreaterThan(0);
+    expect(res.body.subsidies[0]).toHaveProperty('id');
+    expect(res.body.subsidies[0]).toHaveProperty('name');
+    expect(res.body.subsidies[0]).toHaveProperty('description');
+    expect(res.body.subsidies[0]).toHaveProperty('maxAmount');
+    expect(res.body.subsidies[0]).toHaveProperty('eligibility');
+    expect(res.body.disclaimer).toBeDefined();
   });
 });
